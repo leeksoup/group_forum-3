@@ -65,8 +65,10 @@ function group_forum_query_taxonomy_term_access_alter(AlterableInterface $query)
       return;
     }
 
-    $tids = \Drupal::database()->select('taxonomy_term_hierarchy', 'h')
-      ->fields('h', ['tid', 'parent'])
+    $query = \Drupal::database()->select('taxonomy_term__parent', 'h');
+    $query->addField('h', 'entity_id', 'tid');
+    $query->addField('h', 'parent_target_id', 'parent');
+    $tids = $query
       ->execute()
       ->fetchAllKeyed(0, 1);
 
@@ -316,9 +318,11 @@ function group_forum_node_access_records(NodeInterface $node) {
 
   static $cache_tid;
   if (!isset($cache_tid)) {
+    $query = \Drupal::database()->select('taxonomy_term__parent', 'h');
+    $query->addField('h', 'entity_id', 'tid');
+    $query->addField('h', 'parent_target_id', 'parent');
     $cache_tid = [
-      'tree' => \Drupal::database()->select('taxonomy_term_hierarchy', 'h')
-        ->fields('h', ['tid', 'parent'])
+      'tree' => $query
         ->execute()
         ->fetchAllKeyed(0, 1),
       'tids' => [],
