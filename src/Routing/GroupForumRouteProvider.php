@@ -12,7 +12,7 @@ class GroupForumRouteProvider {
   /**
    * Provides the shared collection route for group forum plugin.
    */
-  public function getRoutes() {
+  public function getRoutes(): array {
     $routes = [];
 
     $routes['entity.group_content.group_forum_relate_container'] = new Route('group/{group}/forum/add');

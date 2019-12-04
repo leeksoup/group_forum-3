@@ -1,0 +1,27 @@
+{
+    "name": "drupal/group_forum",
+    "type": "drupal-module",
+    "description": "Enables group functionality for the forum module.",
+    "keywords": [
+        "Drupal",
+        "Group",
+        "Forum"
+    ],
+    "license": "GPL-2.0+",
+    "homepage": "https://www.drupal.org/project/group_forum",
+    "authors": [
+        {
+            "name": "Jürgen Haas",
+            "homepage": "https://www.drupal.org/u/jurgenhaas"
+        }
+    ],
+    "minimum-stability": "dev",
+    "support": {
+        "issues": "https://www.drupal.org/project/issues/group_forum",
+        "source": "https://git.drupal.org/project/group_forum"
+    },
+    "require": {
+        "php": ">=7.1",
+        "drupal/group": "^1.0@RC"
+    }
+}

@@ -56,7 +56,7 @@ function group_forum_query_taxonomy_term_access_alter(AlterableInterface $query)
     if (empty($group_content_types)) {
       return;
     }
-    $group_contents = \Drupal::entityTypeManager()
+    $group_contents = Drupal::entityTypeManager()
       ->getStorage('group_content')
       ->loadByProperties([
         'type' => array_keys($group_content_types),
@@ -65,14 +65,14 @@ function group_forum_query_taxonomy_term_access_alter(AlterableInterface $query)
       return;
     }
 
-    $query = \Drupal::database()->select('taxonomy_term__parent', 'h');
+    $query = Drupal::database()->select('taxonomy_term__parent', 'h');
     $query->addField('h', 'entity_id', 'tid');
     $query->addField('h', 'parent_target_id', 'parent');
     $tids = $query
       ->execute()
       ->fetchAllKeyed(0, 1);
 
-    $account = \Drupal::currentUser();
+    $account = Drupal::currentUser();
     foreach ($group_contents as $group_content) {
       /** @var GroupContentInterface $group_content */
       /** @var TermInterface $term */
@@ -117,7 +117,7 @@ function group_forum_taxonomy_term_access(TermInterface $term, $operation, Accou
   }
 
   // Load all the group content for this term.
-  $group_contents = \Drupal::entityTypeManager()
+  $group_contents = Drupal::entityTypeManager()
     ->getStorage('group_content')
     ->loadByProperties([
       'type' => array_keys($group_content_types),
@@ -126,7 +126,7 @@ function group_forum_taxonomy_term_access(TermInterface $term, $operation, Accou
 
   if (empty($group_contents)) {
     _group_forum_term_access_switch(FALSE);
-    $parents = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadParents($term->id());
+    $parents = Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadParents($term->id());
     _group_forum_term_access_switch(TRUE);
     foreach ($parents as $parent) {
       $access = group_forum_taxonomy_term_access($parent, $operation, $account);
@@ -178,9 +178,9 @@ function group_forum_node_access(NodeInterface $node, $operation, AccountInterfa
     return AccessResult::neutral();
   }
 
-  $vid = \Drupal::config('forum.settings')->get('vocabulary');
+  $vid = Drupal::config('forum.settings')->get('vocabulary');
   _group_forum_term_access_switch(FALSE);
-  $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->getNodeTerms([$node->id()], [$vid], $node->language()->getId());
+  $terms = Drupal::entityTypeManager()->getStorage('taxonomy_term')->getNodeTerms([$node->id()], [$vid], $node->language()->getId());
   _group_forum_term_access_switch(TRUE);
   if (!empty($terms[$node->id()])) {
     foreach ($terms[$node->id()] as $term) {
@@ -208,13 +208,13 @@ function group_forum_node_grants(AccountInterface $account, $operation) {
   $account_roles = $account->getRoles();
 
   /** @var GroupRoleSynchronizerInterface $group_role_synchronizer */
-  $group_role_synchronizer = \Drupal::service('group_role.synchronizer');
+  $group_role_synchronizer = Drupal::service('group_role.synchronizer');
 
   // If the user could not bypass group access, we need to check their access
   // for every single group. Because loading every group would incur a massive
   // performance hit, we only load those groups the user is a member of.
   /** @var GroupMembershipLoaderInterface $membership_loader */
-  $membership_loader = \Drupal::service('group.membership_loader');
+  $membership_loader = Drupal::service('group.membership_loader');
   foreach ($membership_loader->loadByUser($account) as $group_membership) {
     $group = $group_membership->getGroup();
 
@@ -234,10 +234,10 @@ function group_forum_node_grants(AccountInterface $account, $operation) {
   // all anonymous or authenticated users per group type. We can therefore know
   // the user's permissions for all groups of the same type they aren't part of.
   /** @var \Drupal\group\Entity\GroupTypeInterface[] $group_types */
-  $group_types = \Drupal::entityTypeManager()->getStorage('group_type')->loadMultiple();
+  $group_types = Drupal::entityTypeManager()->getStorage('group_type')->loadMultiple();
   foreach ($group_types as $group_type) {
     // Get the IDs of all the groups the user is not part of for the group type.
-    $query = \Drupal::entityTypeManager()->getStorage('group')->getQuery();
+    $query = Drupal::entityTypeManager()->getStorage('group')->getQuery();
     $query->condition('type', $group_type->id());
     if (!empty($member_gids)) {
       $query->condition('id', $member_gids, 'NOT IN');
@@ -266,11 +266,9 @@ function group_forum_node_grants(AccountInterface $account, $operation) {
             $group_role_id = $group_role_synchronizer->getGroupRoleId($group_type->id(), $role_id);
             if (isset($group_roles[$group_role_id])) {
               $role = $group_roles[$group_role_id];
-              if ($role->id() == $group_role_id) {
-                if ($role->hasPermission('view group_forum content')) {
-                  $grants_ao['group_forum'][] = $gids;
-                  break;
-                }
+              if (($role->id() === $group_role_id) && $role->hasPermission('view group_forum content')) {
+                $grants_ao['group_forum'][] = $gids;
+                break;
               }
             }
           }
@@ -303,9 +301,9 @@ function group_forum_node_access_records(NodeInterface $node) {
   }
 
   // Find all group related term ids for the given node
-  $vid = \Drupal::config('forum.settings')->get('vocabulary');
+  $vid = Drupal::config('forum.settings')->get('vocabulary');
   _group_forum_term_access_switch(FALSE);
-  $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->getNodeTerms([$node->id()], [$vid], $node->language()->getId());
+  $terms = Drupal::entityTypeManager()->getStorage('taxonomy_term')->getNodeTerms([$node->id()], [$vid], $node->language()->getId());
   _group_forum_term_access_switch(TRUE);
   if (empty($terms[$node->id()])) {
     return $records;
@@ -318,7 +316,7 @@ function group_forum_node_access_records(NodeInterface $node) {
 
   static $cache_tid;
   if (!isset($cache_tid)) {
-    $query = \Drupal::database()->select('taxonomy_term__parent', 'h');
+    $query = Drupal::database()->select('taxonomy_term__parent', 'h');
     $query->addField('h', 'entity_id', 'tid');
     $query->addField('h', 'parent_target_id', 'parent');
     $cache_tid = [
@@ -348,7 +346,7 @@ function group_forum_node_access_records(NodeInterface $node) {
   }
 
   // Load all of the group content for this node.
-  $group_contents = \Drupal::entityTypeManager()
+  $group_contents = Drupal::entityTypeManager()
     ->getStorage('group_content')
     ->loadByProperties([
       'type' => array_keys($group_content_types),

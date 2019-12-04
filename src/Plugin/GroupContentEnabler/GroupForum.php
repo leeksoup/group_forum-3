@@ -2,9 +2,7 @@
 
 namespace Drupal\group_forum\Plugin\GroupContentEnabler;
 
-use Drupal\group\Entity\GroupInterface;
 use Drupal\group\Plugin\GroupContentEnablerBase;
-use Drupal\Core\Url;
 use Drupal\Core\Form\FormStateInterface;
 
 /**
@@ -27,7 +25,7 @@ class GroupForum extends GroupContentEnablerBase {
   /**
    * {@inheritdoc}
    */
-  protected function getTargetEntityPermissions() {
+  protected function getTargetEntityPermissions(): array {
     $permissions = parent::getTargetEntityPermissions();
     $plugin_id = $this->getPluginId();
 
