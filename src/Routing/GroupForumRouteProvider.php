@@ -25,6 +25,18 @@ class GroupForumRouteProvider {
       ->setRequirement('_group_installed_content', 'group_forum')
       ->setOption('_group_operation_route', TRUE);
 
+    $routes['entity.group_content.group_forum_add_container'] = new Route('group/{group}/forum/create');
+    $routes['entity.group_content.group_forum_add_container']
+      ->setDefaults([
+        '_title' => 'Add new forum container',
+        '_controller' => '\Drupal\group_forum\Controller\GroupForum::addPage',
+        'create_mode' => TRUE,
+      ])
+      ->setRequirement('_group_permission', 'create group_forum content')
+      ->setRequirement('_group_installed_content', 'group_forum')
+      ->setOption('_group_operation_route', TRUE);
+
+
     return $routes;
   }
 

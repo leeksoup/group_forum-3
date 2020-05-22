@@ -3,3 +3,8 @@ group_content.group_forum_relate_container:
   title: 'Relate forum container'
   appears_on:
     - 'view.group_forum.page_1'
+group_content.group_forum_create_container:
+  route_name: 'entity.group_content.group_forum_add_container'
+  title: 'Create forum container'
+  appears_on:
+    - 'view.group_forum.page_1'

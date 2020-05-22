@@ -4,6 +4,8 @@ namespace Drupal\group_forum\Plugin\GroupContentEnabler;
 
 use Drupal\group\Plugin\GroupContentEnablerBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\group\Entity\GroupInterface;
+use Drupal\Core\Url;
 
 /**
  * Provides a content enabler for forum containers.
@@ -13,7 +15,8 @@ use Drupal\Core\Form\FormStateInterface;
  *   label = @Translation("Group forum"),
  *   description = @Translation("Adds forum containers to groups both publicly and privately."),
  *   entity_type_id = "taxonomy_term",
- *   entity_access = FALSE,
+ *   entity_bundle = "forums",
+ *   entity_access = TRUE,
  *   pretty_path_key = "forum",
  *   enforced = TRUE,
  *   reference_label = @Translation("Forum container"),
@@ -21,6 +24,28 @@ use Drupal\Core\Form\FormStateInterface;
  * )
  */
 class GroupForum extends GroupContentEnablerBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getGroupOperations(GroupInterface $group) {
+    $account = \Drupal::currentUser();
+    $plugin_id = $this->getPluginId();
+    $type = $this->getEntityBundle();
+    $operations = [];
+
+    if ($group->hasPermission("create $plugin_id entity", $account)) {
+      $route_params = ['group' => $group->id(), 'plugin_id' => $plugin_id];
+      $operations["group_forum-create-$type"] = [
+        'title' => $this->t('Add forum'),
+        'url' => new Url('entity.group_content.create_form', $route_params),
+        'weight' => 30,
+      ];
+    }
+
+    return $operations;
+  }
+
 
   /**
    * {@inheritdoc}
