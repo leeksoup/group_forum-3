@@ -361,8 +361,10 @@ function group_forum_node_access_records(NodeInterface $node) {
   // Set records for every group the node belongs to.
   foreach ($group_contents as $group_content) {
     /** @var GroupContentInterface $group_content */
-    $records[] = [
-      'gid' => $group_content->getGroup()->id(),
+    // Add gid mapping for records to avoid duplicate entries.
+    $gid = $group_content->getGroup()->id();
+    $records[$gid] = [
+      'gid' => $gid,
       'realm' => 'group_forum',
       'grant_view' => 1,
       'grant_update' => 1,
