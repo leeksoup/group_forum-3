@@ -7,7 +7,7 @@
         "Group",
         "Forum"
     ],
-    "license": "GPL-2.0+",
+    "license": "GPL-2.0-or-later",
     "homepage": "https://www.drupal.org/project/group_forum",
     "authors": [
         {
@@ -21,7 +21,7 @@
         "source": "https://git.drupal.org/project/group_forum"
     },
     "require": {
-        "php": ">=7.1",
+        "php": ">=7.4",
         "drupal/group": "^1.0@RC"
     }
 }
