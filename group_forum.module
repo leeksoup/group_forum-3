@@ -44,7 +44,7 @@ function group_forum_query_vocabulary_node_count_alter(AlterableInterface $query
 /**
  * Implements hook_query_TAG_alter().
  */
-function group_forum_query_taxonomy_term_access_alter(AlterableInterface $query) {
+function group_forum_query_taxonomy_term_access_alter(AlterableInterface $alter_query) {
   static $exclude_tids;
 
   if (!_group_forum_term_access_switch()) {
@@ -65,10 +65,10 @@ function group_forum_query_taxonomy_term_access_alter(AlterableInterface $query)
       return;
     }
 
-    $query = Drupal::database()->select('taxonomy_term__parent', 'h');
-    $query->addField('h', 'entity_id', 'tid');
-    $query->addField('h', 'parent_target_id', 'parent');
-    $tids = $query
+    $parent_query = Drupal::database()->select('taxonomy_term__parent', 'h');
+    $parent_query->addField('h', 'entity_id', 'tid');
+    $parent_query->addField('h', 'parent_target_id', 'parent');
+    $tids = $parent_query
       ->execute()
       ->fetchAllKeyed(0, 1);
 
@@ -92,9 +92,9 @@ function group_forum_query_taxonomy_term_access_alter(AlterableInterface $query)
   }
 
   if (!empty($exclude_tids)) {
-    $tables = $query->getTables();
+    $tables = $alter_query->getTables();
     $table = array_shift($tables);
-    $query->condition($table['alias'] . '.tid', $exclude_tids, 'NOT IN');
+    $alter_query->condition($table['alias'] . '.tid', $exclude_tids, 'NOT IN');
   }
 }
 
@@ -178,15 +178,13 @@ function group_forum_node_access(NodeInterface $node, $operation, AccountInterfa
     return AccessResult::neutral();
   }
 
-  $vid = Drupal::config('forum.settings')->get('vocabulary');
-  _group_forum_term_access_switch(FALSE);
-  $terms = Drupal::entityTypeManager()->getStorage('taxonomy_term')->getNodeTerms([$node->id()], [$vid], $node->language()->getId());
-  _group_forum_term_access_switch(TRUE);
-  if (!empty($terms[$node->id()])) {
-    foreach ($terms[$node->id()] as $term) {
-      if (group_forum_taxonomy_term_access($term, $operation, $account) instanceof AccessResultForbidden) {
-        return AccessResult::forbidden();
-      }
+  $terms = [];
+  if (\Drupal::service('forum_manager')->checkNodeType($node)) {
+    $terms = $node->taxonomy_forums;
+  }
+  foreach ($terms as $reference) {
+    if (($term = $reference->entity) && group_forum_taxonomy_term_access($term, $operation, $account) instanceof AccessResultForbidden) {
+      return AccessResult::forbidden();
     }
   }
 
@@ -300,18 +298,18 @@ function group_forum_node_access_records(NodeInterface $node) {
     return $records;
   }
 
-  // Find all group related term ids for the given node
-  $vid = Drupal::config('forum.settings')->get('vocabulary');
-  _group_forum_term_access_switch(FALSE);
-  $terms = Drupal::entityTypeManager()->getStorage('taxonomy_term')->getNodeTerms([$node->id()], [$vid], $node->language()->getId());
-  _group_forum_term_access_switch(TRUE);
-  if (empty($terms[$node->id()])) {
+  // Get forum term IDs for node.
+  $terms = [];
+  if (\Drupal::service('forum_manager')->checkNodeType($node)) {
+    $terms = $node->taxonomy_forums->getValue();
+  }
+  if (empty($terms)) {
     return $records;
   }
   $node_tids = [];
-  foreach ($terms[$node->id()] as $term) {
+  foreach ($terms as $term) {
     /** @var TermInterface $term */
-    $node_tids[] = $term->id();
+    $node_tids[] = $term['target_id'];
   }
 
   static $cache_tid;
