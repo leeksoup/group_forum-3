@@ -1,0 +1,11 @@
+services:
+  group_forum.route_subscriber:
+    class: 'Drupal\group_forum\Routing\RouteSubscriber'
+    tags:
+      - { name: 'event_subscriber' }
+
+  # Specific group relation handlers.
+  group.relation_handler.operation_provider.group_forum:
+    class: 'Drupal\group_forum\Plugin\Group\RelationHandler\GroupForumOperationProvider'
+    arguments: [ '@group.relation_handler.operation_provider', '@current_user', '@entity_type.manager']
+    shared: false

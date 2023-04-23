@@ -1,2 +1,0 @@
-route_callbacks:
-  - '\Drupal\group_forum\Routing\GroupForumRouteProvider::getRoutes'

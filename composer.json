@@ -21,7 +21,7 @@
         "source": "https://git.drupal.org/project/group_forum"
     },
     "require": {
-        "php": ">=7.4",
-        "drupal/group": "^1.0@RC"
+        "php": ">=8.0",
+        "drupal/group": "^2.0@RC"
     }
 }

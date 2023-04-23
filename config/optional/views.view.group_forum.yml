@@ -4,6 +4,7 @@ dependencies:
   module:
     - group_forum
     - group
+    - forum
 id: group_forum
 label: 'Group forums'
 module: group_forum
@@ -11,7 +12,6 @@ description: 'Lists all of the forum containers that have been added to a group.
 tag: ''
 base_table: taxonomy_term_field_data
 base_field: tid
-core: 8.x
 display:
   default:
     display_plugin: default
@@ -470,13 +470,14 @@ display:
       display_extenders: {  }
       title: Forums
     cache_metadata:
-      max-age: 0
+      max-age: -1
       contexts:
-        - group_membership.roles.permissions
         - 'languages:language_content'
         - 'languages:language_interface'
+        - route.group
         - url
         - url.query_args
+        - user.group_permissions
       tags: {  }
   page_1:
     display_plugin: page
@@ -499,9 +500,10 @@ display:
     cache_metadata:
       max-age: 0
       contexts:
-        - group_membership.roles.permissions
         - 'languages:language_content'
         - 'languages:language_interface'
+        - route.group
         - url
         - url.query_args
+        - user.group_permissions
       tags: {  }

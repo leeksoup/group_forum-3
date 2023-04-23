@@ -1,10 +1,10 @@
-group_content.group_forum_relate_container:
-  route_name: 'entity.group_content.group_forum_relate_container'
+group_content.group_forum_relate_page:
+  route_name: 'entity.group_content.group_forum_add_page'
   title: 'Relate forum container'
   appears_on:
     - 'view.group_forum.page_1'
-group_content.group_forum_create_container:
-  route_name: 'entity.group_content.group_forum_add_container'
+group_content.group_forum_create_page:
+  route_name: 'entity.group_content.group_forum_create_page'
   title: 'Create forum container'
   appears_on:
     - 'view.group_forum.page_1'
