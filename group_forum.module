@@ -3,6 +3,7 @@
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultForbidden;
 use Drupal\Core\Database\Query\AlterableInterface;
+use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\group\Entity\Storage\GroupRelationshipStorageInterface;
@@ -20,13 +21,17 @@ function group_forum_query_vocabulary_node_count_alter(AlterableInterface $query
 /**
  * Implements hook_query_TAG_alter().
  */
-function group_forum_query_taxonomy_term_access_alter(AlterableInterface $alter_query) {
+function group_forum_query_taxonomy_term_access_alter(AlterableInterface $query) {
+  if (!$query instanceof SelectInterface) {
+    return;
+  }
+
   $exclude_tids = group_forum_term_exclude_list(\Drupal::currentUser());
   if (!empty($exclude_tids)) {
-    $tables = $alter_query->getTables();
+    $tables = $query->getTables();
     // @todo I looked at the best way of doing this before, what was the conclusion?
     $table = array_shift($tables);
-    $alter_query->condition($table['alias'] . '.tid', $exclude_tids, 'NOT IN');
+    $query->condition($table['alias'] . '.tid', $exclude_tids, 'NOT IN');
   }
 }
 
@@ -73,10 +78,33 @@ function group_forum_taxonomy_term_access(TermInterface $entity, $operation, Acc
 /**
  * Implements hook_query_TAG_alter().
  */
-function group_forum_query_node_access_alter(AlterableInterface $alter_query) {
-#  $exclude_tids = group_forum_term_exclude_list(\Drupal::currentUser());
-#  if (!empty($exclude_tids)) {
-#  }
+function group_forum_query_node_access_alter(AlterableInterface $query) {
+  if (!$query instanceof SelectInterface) {
+    return;
+  }
+
+  $exclude_tids = group_forum_term_exclude_list(\Drupal::currentUser());
+  if (!empty($exclude_tids)) {
+    $field_storage_definitions = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('node');
+    $entity_type_manager = \Drupal::entityTypeManager();
+    $node_storage = $entity_type_manager->getStorage('node');
+    $forums_table = $node_storage->getTableMapping()->getDedicatedDataTableName($field_storage_definitions['taxonomy_forums']);
+    $forum_column = $node_storage->getTableMapping()->getColumnNames('taxonomy_forums')['target_id'];
+    $id_key = $entity_type_manager->getDefinition('node')->getKey('id');
+    foreach ($query->getTables() as $alias => $table) {
+      if ($table['join type'] === NULL) {
+        $base_table = $alias;
+        break;
+      }
+    }
+
+    $forums_table_alias = $query->leftJoin(
+      $forums_table,
+      'gftf',
+      "$base_table.$id_key=%alias.entity_id",
+    );
+    $query->condition("$forums_table_alias.$forum_column", $exclude_tids, 'NOT IN');
+  }
 }
 
 /**
@@ -114,7 +142,6 @@ function group_forum_node_access(NodeInterface $node, $operation, AccountInterfa
  */
 function group_forum_term_exclude_list(AccountInterface $account) {
   $exclude_tids = &drupal_static(__FUNCTION__);
-account:
   if (!isset($exclude_tids)) {
     $exclude_tids = [];
     $group_relationship_storage = \Drupal::entityTypeManager()->getStorage('group_content');
@@ -145,5 +172,3 @@ function _group_forum_load_group_relationship(EntityInterface $term) {
     ->getStorage('group_content')
     ->loadByEntity($term, 'group_forum');
 }
-
-
