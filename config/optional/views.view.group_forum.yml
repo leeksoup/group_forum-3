@@ -2,9 +2,9 @@ langcode: en
 status: true
 dependencies:
   module:
-    - group_forum
     - group
-    - forum
+    - group_forum
+    - taxonomy
 id: group_forum
 label: 'Group forums'
 module: group_forum
@@ -14,119 +14,12 @@ base_table: taxonomy_term_field_data
 base_field: tid
 display:
   default:
-    display_plugin: default
     id: default
     display_title: Master
+    display_plugin: default
     position: 0
     display_options:
-      access:
-        type: group_permission
-        options:
-          group_permission: 'access group_forum overview'
-      cache:
-        type: tag
-        options: {  }
-      query:
-        type: views_query
-        options:
-          disable_sql_rewrite: false
-          distinct: false
-          replica: false
-          query_comment: ''
-          query_tags: {  }
-      exposed_form:
-        type: basic
-        options:
-          submit_button: Apply
-          reset_button: false
-          reset_button_label: Reset
-          exposed_sorts_label: 'Sort by'
-          expose_sort_order: true
-          sort_asc_label: Asc
-          sort_desc_label: Desc
-      pager:
-        type: full
-        options:
-          items_per_page: 50
-          offset: 0
-          id: 0
-          total_pages: null
-          tags:
-            previous: ‹‹
-            next: ››
-            first: '« First'
-            last: 'Last »'
-          expose:
-            items_per_page: false
-            items_per_page_label: 'Items per page'
-            items_per_page_options: '5, 10, 25, 50'
-            items_per_page_options_all: false
-            items_per_page_options_all_label: '- All -'
-            offset: false
-            offset_label: Offset
-          quantity: 9
-      style:
-        type: table
-        options:
-          grouping: {  }
-          row_class: ''
-          default_row_class: true
-          override: true
-          sticky: true
-          caption: ''
-          summary: ''
-          description: ''
-          columns:
-            name: name
-            view_group_content: view_group_content
-            edit_group_content: edit_group_content
-            delete_group_content: delete_group_content
-            dropbutton: dropbutton
-          info:
-            name:
-              sortable: true
-              default_sort_order: asc
-              align: ''
-              separator: ''
-              empty_column: false
-              responsive: ''
-            view_group_content:
-              sortable: false
-              default_sort_order: asc
-              align: ''
-              separator: ''
-              empty_column: false
-              responsive: ''
-            edit_group_content:
-              sortable: false
-              default_sort_order: asc
-              align: ''
-              separator: ''
-              empty_column: false
-              responsive: ''
-            delete_group_content:
-              sortable: false
-              default_sort_order: asc
-              align: ''
-              separator: ''
-              empty_column: false
-              responsive: ''
-            dropbutton:
-              sortable: false
-              default_sort_order: asc
-              align: ''
-              separator: ''
-              empty_column: false
-              responsive: ''
-          default: changed
-          empty_table: true
-      row:
-        type: fields
-        options:
-          inline: {  }
-          separator: ''
-          hide_empty: false
-          default_field_elements: true
+      title: Forums
       fields:
         name:
           id: name
@@ -135,6 +28,9 @@ display:
           relationship: none
           group_type: group
           admin_label: ''
+          entity_type: taxonomy_term
+          entity_field: name
+          plugin_id: field
           label: Name
           exclude: false
           alter:
@@ -190,17 +86,16 @@ display:
           multi_type: separator
           separator: ', '
           field_api_classes: false
-          entity_type: taxonomy_term
-          entity_field: name
-          plugin_id: field
-        view_group_content:
-          id: view_group_content
-          table: group_content
+        view_group_content_1:
+          id: view_group_content_1
+          table: group_relationship
           field: view_group_content
           relationship: group_content
           group_type: group
-          admin_label: 'View relation link'
-          label: 'Link to Group content'
+          admin_label: ''
+          entity_type: group_content
+          plugin_id: entity_link
+          label: 'Link to view Group relationship'
           exclude: true
           alter:
             alter_text: false
@@ -241,17 +136,19 @@ display:
           hide_empty: false
           empty_zero: false
           hide_alter_empty: true
-          text: 'View relation'
-          entity_type: group_content
-          plugin_id: entity_link
-        edit_group_content:
-          id: edit_group_content
-          table: group_content
+          text: 'View relationship'
+          output_url_as_text: false
+          absolute: false
+        edit_group_content_1:
+          id: edit_group_content_1
+          table: group_relationship
           field: edit_group_content
           relationship: group_content
           group_type: group
-          admin_label: 'Edit relation link'
-          label: 'Link to edit Group content'
+          admin_label: ''
+          entity_type: group_content
+          plugin_id: entity_link_edit
+          label: 'Link to edit Group relationship'
           exclude: true
           alter:
             alter_text: false
@@ -292,17 +189,19 @@ display:
           hide_empty: false
           empty_zero: false
           hide_alter_empty: true
-          text: 'Edit relation'
-          entity_type: group_content
-          plugin_id: entity_link_edit
-        delete_group_content:
-          id: delete_group_content
-          table: group_content
+          text: 'Edit relationship'
+          output_url_as_text: false
+          absolute: false
+        delete_group_content_1:
+          id: delete_group_content_1
+          table: group_relationship
           field: delete_group_content
           relationship: group_content
           group_type: group
-          admin_label: 'Delete relation link'
-          label: 'Link to delete Group content'
+          admin_label: ''
+          entity_type: group_content
+          plugin_id: entity_link_delete
+          label: 'Link to delete Group relationship'
           exclude: true
           alter:
             alter_text: false
@@ -343,9 +242,9 @@ display:
           hide_empty: false
           empty_zero: false
           hide_alter_empty: true
-          text: 'Delete relation'
-          entity_type: group_content
-          plugin_id: entity_link_delete
+          text: 'Delete relationship'
+          output_url_as_text: false
+          absolute: false
         dropbutton:
           id: dropbutton
           table: views
@@ -353,6 +252,7 @@ display:
           relationship: none
           group_type: group
           admin_label: ''
+          plugin_id: dropbutton
           label: Operations
           exclude: false
           alter:
@@ -394,17 +294,50 @@ display:
           hide_empty: false
           empty_zero: false
           hide_alter_empty: true
-          fields:
-            view_group_content: view_group_content
-            edit_group_content: edit_group_content
-            delete_group_content: delete_group_content
-            name: '0'
           destination: true
-          plugin_id: dropbutton
-      filters: { }
-      sorts: {  }
-      header: {  }
-      footer: {  }
+          fields:
+            view_group_content_1: view_group_content_1
+            edit_group_content_1: edit_group_content_1
+            delete_group_content_1: delete_group_content_1
+            name: '0'
+      pager:
+        type: full
+        options:
+          offset: 0
+          items_per_page: 50
+          total_pages: null
+          id: 0
+          tags:
+            next: ››
+            previous: ‹‹
+            first: '« First'
+            last: 'Last »'
+          expose:
+            items_per_page: false
+            items_per_page_label: 'Items per page'
+            items_per_page_options: '5, 10, 25, 50'
+            items_per_page_options_all: false
+            items_per_page_options_all_label: '- All -'
+            offset: false
+            offset_label: Offset
+          quantity: 9
+      exposed_form:
+        type: basic
+        options:
+          submit_button: Apply
+          reset_button: false
+          reset_button_label: Reset
+          exposed_sorts_label: 'Sort by'
+          expose_sort_order: true
+          sort_asc_label: Asc
+          sort_desc_label: Desc
+      access:
+        type: group_permission
+        options:
+          group_permission: 'access group_forum overview'
+      cache:
+        type: tag
+        options: {  }
       empty:
         area_text_custom:
           id: area_text_custom
@@ -413,37 +346,29 @@ display:
           relationship: none
           group_type: group
           admin_label: ''
-          empty: true
-          tokenize: false
-          content: 'No content available.'
           plugin_id: text_custom
-      relationships:
-        group_content:
-          id: group_content
-          table: taxonomy_term_field_data
-          field: group_content
-          relationship: none
-          group_type: group
-          admin_label: 'Content relation'
-          required: true
-          group_content_plugins: {  }
-          entity_type: taxonomy_term
-          plugin_id: group_content_to_entity_reverse
+          empty: true
+          content: 'No content available.'
+          tokenize: false
+      sorts: {  }
       arguments:
-        gid:
-          id: gid
-          table: group_content_field_data
+        gid_1:
+          id: gid_1
+          table: group_relationship_field_data
           field: gid
           relationship: group_content
           group_type: group
           admin_label: ''
+          entity_type: group_content
+          entity_field: gid
+          plugin_id: group_id
           default_action: 'access denied'
           exception:
             value: all
             title_enable: false
             title: All
           title_enable: true
-          title: '{{ arguments.gid|placeholder }} forums'
+          title: '{{ arguments.gid|placeholder }} parent forums'
           default_argument_type: fixed
           default_argument_options:
             argument: ''
@@ -451,8 +376,8 @@ display:
           summary_options:
             base_path: ''
             count: true
-            items_per_page: 25
             override: false
+            items_per_page: 25
           summary:
             sort_order: asc
             number_of_records: 0
@@ -464,11 +389,92 @@ display:
           validate_options: {  }
           break_phrase: false
           not: false
-          entity_type: group_content
-          entity_field: gid
-          plugin_id: numeric
+      filters: {  }
+      style:
+        type: table
+        options:
+          grouping: {  }
+          row_class: ''
+          default_row_class: true
+          columns:
+            name: name
+            view_group_content: view_group_content
+            edit_group_content: edit_group_content
+            delete_group_content: delete_group_content
+            dropbutton: dropbutton
+          default: changed
+          info:
+            name:
+              sortable: true
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            view_group_content:
+              sortable: false
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            edit_group_content:
+              sortable: false
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            delete_group_content:
+              sortable: false
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            dropbutton:
+              sortable: false
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+          override: true
+          sticky: true
+          summary: ''
+          empty_table: true
+          caption: ''
+          description: ''
+      row:
+        type: fields
+        options:
+          default_field_elements: true
+          inline: {  }
+          separator: ''
+          hide_empty: false
+      query:
+        type: views_query
+        options:
+          query_comment: ''
+          disable_sql_rewrite: false
+          distinct: false
+          replica: false
+          query_tags: {  }
+      relationships:
+        group_content:
+          id: group_content
+          table: taxonomy_term_field_data
+          field: group_content
+          relationship: none
+          group_type: group
+          admin_label: 'Content relation'
+          entity_type: taxonomy_term
+          plugin_id: group_content_to_entity_reverse
+          required: true
+          group_content_plugins: {  }
+      header: {  }
+      footer: {  }
       display_extenders: {  }
-      title: Forums
     cache_metadata:
       max-age: -1
       contexts:
@@ -480,9 +486,9 @@ display:
         - user.group_permissions
       tags: {  }
   page_1:
-    display_plugin: page
     id: page_1
     display_title: Page
+    display_plugin: page
     position: 1
     display_options:
       display_extenders: {  }
@@ -491,14 +497,14 @@ display:
         type: tab
         title: Forums
         description: ''
-        expanded: false
-        parent: ''
         weight: 25
-        context: '0'
-        menu_name: main
         enabled: true
+        expanded: false
+        menu_name: main
+        parent: ''
+        context: '0'
     cache_metadata:
-      max-age: 0
+      max-age: -1
       contexts:
         - 'languages:language_content'
         - 'languages:language_interface'
