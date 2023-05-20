@@ -92,19 +92,21 @@ function group_forum_query_node_access_alter(AlterableInterface $query) {
     $forum_column = $node_storage->getTableMapping()->getColumnNames('taxonomy_forums')['target_id'];
     $id_key = $entity_type_manager->getDefinition('node')->getKey('id');
     $node_table = group_forum_get_node_table($query);
-    $forums_table_alias = $query->leftJoin(
-      $forums_table,
-      'gftf',
-      $node_table['alias'] . '.' . $id_key . '=%alias.entity_id',
-    );
-    if ($node_table['join type']) {
-      $or = $query->orConditionGroup();
-      $or->condition("$forums_table_alias.$forum_column", NULL, 'IS NULL');
-      $or->condition("$forums_table_alias.$forum_column", $exclude_tids, 'NOT IN');
-      $query->condition($or);
-    }
-    else {
-      $query->condition("$forums_table_alias.$forum_column", $exclude_tids, 'NOT IN');
+    if (! empty($node_table)) {
+      $forums_table_alias = $query->leftJoin(
+        $forums_table,
+        'gftf',
+        $node_table['alias'] . '.' . $id_key . '=%alias.entity_id',
+      );
+      if ($node_table['join type']) {
+        $or = $query->orConditionGroup();
+        $or->condition("$forums_table_alias.$forum_column", NULL, 'IS NULL');
+        $or->condition("$forums_table_alias.$forum_column", $exclude_tids, 'NOT IN');
+        $query->condition($or);
+      }
+      else {
+        $query->condition("$forums_table_alias.$forum_column", $exclude_tids, 'NOT IN');
+      }
     }
   }
 }
@@ -115,16 +117,22 @@ function group_forum_query_node_access_alter(AlterableInterface $query) {
  * Logic from node_query_node_access_alter().
  */
 function group_forum_get_node_table(SelectInterface $query) {
+  $base_table = [];
+
+  /** @var \Drupal\Core\Entity\Sql\DefaultTableMapping $table_mapping */
+  $table_mapping = \Drupal::entityTypeManager()->getStorage('node')->getTableMapping();
+  $node_base_tables = $table_mapping->getTableNames();
   $tables = $query->getTables();
   if ($table = $query->getMetaData('base_table')) {
-    $base_table = ['alias' => $table, 'join type' => NULL];
+    foreach ($tables as $table_info) {
+      if ($table_info['table'] == $table) {
+        $base_table = $table_info;
+      }
+      break;
+    }
   }
   // If the base table is not given, default to one of the node base tables.
   if (!$base_table) {
-    /** @var \Drupal\Core\Entity\Sql\DefaultTableMapping $table_mapping */
-    $table_mapping = \Drupal::entityTypeManager()->getStorage('node')->getTableMapping();
-    $node_base_tables = $table_mapping->getTableNames();
-
     foreach ($tables as $table_info) {
       if (!($table_info instanceof SelectInterface)) {
         $table = $table_info['table'];
