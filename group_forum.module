@@ -98,15 +98,10 @@ function group_forum_query_node_access_alter(AlterableInterface $query) {
         'gftf',
         $node_table['alias'] . '.' . $id_key . '=%alias.entity_id',
       );
-      if ($node_table['join type']) {
-        $or = $query->orConditionGroup();
-        $or->condition("$forums_table_alias.$forum_column", NULL, 'IS NULL');
-        $or->condition("$forums_table_alias.$forum_column", $exclude_tids, 'NOT IN');
-        $query->condition($or);
-      }
-      else {
-        $query->condition("$forums_table_alias.$forum_column", $exclude_tids, 'NOT IN');
-      }
+      $or = $query->orConditionGroup();
+      $or->condition("$forums_table_alias.$forum_column", NULL, 'IS NULL');
+      $or->condition("$forums_table_alias.$forum_column", $exclude_tids, 'NOT IN');
+      $query->condition($or);
     }
   }
 }
