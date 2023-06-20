@@ -91,20 +91,67 @@ function group_forum_query_node_access_alter(AlterableInterface $query) {
     $forums_table = $node_storage->getTableMapping()->getDedicatedDataTableName($field_storage_definitions['taxonomy_forums']);
     $forum_column = $node_storage->getTableMapping()->getColumnNames('taxonomy_forums')['target_id'];
     $id_key = $entity_type_manager->getDefinition('node')->getKey('id');
-    foreach ($query->getTables() as $alias => $table) {
-      if ($table['join type'] === NULL) {
-        $base_table = $alias;
-        break;
+    $node_table = group_forum_get_node_table($query);
+    if (! empty($node_table)) {
+      $forums_table_alias = $query->leftJoin(
+        $forums_table,
+        'gftf',
+        $node_table['alias'] . '.' . $id_key . '=%alias.entity_id',
+      );
+      $or = $query->orConditionGroup();
+      $or->condition("$forums_table_alias.$forum_column", NULL, 'IS NULL');
+      $or->condition("$forums_table_alias.$forum_column", $exclude_tids, 'NOT IN');
+      $query->condition($or);
+    }
+  }
+}
+
+/**
+ * Find the node table to join on.
+ *
+ * Logic from node_query_node_access_alter().
+ */
+function group_forum_get_node_table(SelectInterface $query) {
+  $base_table = [];
+
+  /** @var \Drupal\Core\Entity\Sql\DefaultTableMapping $table_mapping */
+  $table_mapping = \Drupal::entityTypeManager()->getStorage('node')->getTableMapping();
+  $node_base_tables = $table_mapping->getTableNames();
+  $tables = $query->getTables();
+  if ($table = $query->getMetaData('base_table')) {
+    foreach ($tables as $table_info) {
+      if ($table_info['table'] == $table) {
+        $base_table = $table_info;
+      }
+      break;
+    }
+  }
+  // If the base table is not given, default to one of the node base tables.
+  if (!$base_table) {
+    foreach ($tables as $table_info) {
+      if (!($table_info instanceof SelectInterface)) {
+        $table = $table_info['table'];
+        // Ensure that 'node' and 'node_field_data' are always preferred over
+        // 'node_revision' and 'node_field_revision'.
+        if ($table == 'node' || $table == 'node_field_data') {
+          $base_table = $table_info;
+          break;
+        }
+        // If one of the node base tables are in the query, add it to the list
+        // of possible base tables to join against.
+        if (in_array($table, $node_base_tables)) {
+          $base_table = $table_info;
+        }
       }
     }
 
-    $forums_table_alias = $query->leftJoin(
-      $forums_table,
-      'gftf',
-      "$base_table.$id_key=%alias.entity_id",
-    );
-    $query->condition("$forums_table_alias.$forum_column", $exclude_tids, 'NOT IN');
+    // Bail out if the base table is missing.
+    if (!$base_table) {
+      throw new Exception('Query tagged for node access but there is no node table, specify the base_table using meta data.');
+    }
   }
+
+  return $base_table;
 }
 
 /**
@@ -154,7 +201,7 @@ function group_forum_term_exclude_list(AccountInterface $account) {
     assert($taxonomy_storage instanceof TermStorageInterface);
     foreach ($group_relationships as $group_relationship) {
       $term = $group_relationship->getEntity();
-      if (group_entity_access($term, 'view', $account) instanceof AccessResultForbidden) {
+      if ($term instanceof EntityInterface && group_entity_access($term, 'view', $account) instanceof AccessResultForbidden) {
         $tree = $taxonomy_storage->loadTree('forums', $term->id());
         $exclude_tids = array_merge($exclude_tids, [$term->id()], array_column($tree, 'tid'));
       }
