@@ -201,7 +201,7 @@ function group_forum_term_exclude_list(AccountInterface $account) {
     assert($taxonomy_storage instanceof TermStorageInterface);
     foreach ($group_relationships as $group_relationship) {
       $term = $group_relationship->getEntity();
-      if (group_entity_access($term, 'view', $account) instanceof AccessResultForbidden) {
+      if ($term instanceof EntityInterface && group_entity_access($term, 'view', $account) instanceof AccessResultForbidden) {
         $tree = $taxonomy_storage->loadTree('forums', $term->id());
         $exclude_tids = array_merge($exclude_tids, [$term->id()], array_column($tree, 'tid'));
       }
