@@ -22,6 +22,6 @@
     },
     "require": {
         "php": ">=8.0",
-        "drupal/group": "^2.0@RC"
+        "drupal/group": "^3.0"
     }
 }
