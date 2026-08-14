@@ -191,7 +191,7 @@ function group_forum_term_exclude_list(AccountInterface $account) {
   $exclude_tids = &drupal_static(__FUNCTION__);
   if (!isset($exclude_tids)) {
     $exclude_tids = [];
-    $group_relationship_storage = \Drupal::entityTypeManager()->getStorage('group_content');
+    $group_relationship_storage = \Drupal::entityTypeManager()->getStorage('group_relationship');
     assert($group_relationship_storage instanceof GroupRelationshipStorageInterface);
     $group_relationships = $group_relationship_storage->loadByPluginId('group_forum');
     if (empty($group_relationships)) {
@@ -216,6 +216,6 @@ function group_forum_term_exclude_list(AccountInterface $account) {
  */
 function _group_forum_load_group_relationship(EntityInterface $term) {
   return \Drupal::entityTypeManager()
-    ->getStorage('group_content')
+    ->getStorage('group_relationship')
     ->loadByEntity($term, 'group_forum');
 }

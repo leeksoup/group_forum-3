@@ -65,7 +65,7 @@ class GroupForumOperationProvider implements OperationProviderInterface {
       ];
       $operations["group_forum-create-$vocabulary_id"] = [
         'title' => $this->t('Add @type', ['@type' => $vocabulary->label()]),
-        'url' => Url::fromRoute('entity.group_content.create_form', $route_params),
+        'url' => Url::fromRoute('entity.group_relationship.create_form', $route_params),
         'weight' => 30,
       ];
     }
